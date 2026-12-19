@@ -2205,4 +2205,36 @@ Invoke-Expression (Get-FunctionTextFromScriptAst -Ast $ast -Name 'Get-SoftwareIn
     Assert-True ($strictInv[1].Publisher -eq 'Igor Pavlov' -and $strictInv[0].Publisher -eq '') 'Publisher must be read when present and empty when absent.'
 }
 
+# T43: WPF is a thin elevated launcher around the existing PowerShell scripts.
+$wpfRoot = Join-Path $root 'src\PatchManager.WPF'
+$wpfProject = Join-Path $wpfRoot 'PatchManager.WPF.csproj'
+$mainWindowXaml = Join-Path $wpfRoot 'MainWindow.xaml'
+$mainWindowCode = Join-Path $wpfRoot 'MainWindow.xaml.cs'
+$processRunnerCode = Join-Path $wpfRoot 'PatchProcessRunner.cs'
+$wpfManifest = Join-Path $wpfRoot 'app.manifest'
+Assert-True (Test-Path $wpfProject -PathType Leaf) 'The WPF project must be present.'
+Assert-True (Test-Path $mainWindowXaml -PathType Leaf) 'The WPF main window XAML must be present.'
+$projectText = Get-Content $wpfProject -Raw
+$xamlText = Get-Content $mainWindowXaml -Raw
+$codeText = Get-Content $mainWindowCode -Raw
+$runnerText = Get-Content $processRunnerCode -Raw
+$manifestText = Get-Content $wpfManifest -Raw
+Assert-True ($projectText -match '<TargetFrameworkVersion>v4\.8</TargetFrameworkVersion>') 'The WPF launcher must target .NET Framework 4.8.'
+Assert-True ($manifestText -match 'level="requireAdministrator"') 'The WPF launcher must require elevation.'
+Assert-True ($xamlText -match 'Patch\. Verify\. Prove it\.') 'The WPF launcher must preserve the brand tagline.'
+Assert-True ($xamlText -match '#18324A' -and $xamlText -match '#24744F' -and $xamlText -match '#955D20' -and $xamlText -match '#A53B35') 'The WPF launcher must retain the canonical evidence colors.'
+Assert-True ($codeText -match 'Invoke-PatchManager\.ps1' -and $codeText -match 'Get-FleetReport\.ps1') 'The WPF launcher must call the existing scripts rather than duplicate them.'
+Assert-True ($runnerText -match 'NoProfile' -and $runnerText -match 'ExecutionPolicy Bypass' -and $runnerText -match 'UseShellExecute = false') 'The process runner must use a direct PowerShell process with no shell.'
+Assert-True ($codeText -match '-ValidateConfig' -and $codeText -match '-DryRun' -and $codeText -match '-ReportOnly') 'The WPF launcher must expose the existing non-destructive run modes.'
+Assert-True ($codeText -match 'Confirm live patch run' -and $codeText -match 'MessageBoxResult\.No') 'The WPF launcher must require explicit confirmation before live patching.'
+Assert-True ($codeText -match 'FindPackageRoot' -and $codeText -match 'Invoke-PatchManager\.ps1') 'The WPF launcher must locate scripts from package subdirectories.'
+Assert-True ($codeText -match 'LocalReportPath' -and $codeText -match 'DiscoverLatestReport') 'The WPF launcher must honor a custom local report directory.'
+Assert-True ($runnerText -match 'GetPowerShellPath' -and $runnerText -match 'WindowsPowerShell' -and $runnerText -match 'powershell\.exe') 'The WPF process runner must use a fully qualified Windows PowerShell path.'
+Assert-True ($runnerText -match 'backslashCount \* 2' -and $runnerText -match 'WorkingDirectory =') 'The WPF process runner must quote Windows paths and use an explicit working directory.'
+
+$ciText = Get-Content (Join-Path $root '.github\workflows\ci.yml') -Raw
+Assert-True ($ciText -match 'PatchManager\.WPF\.csproj' -and $ciText -match 'setup-msbuild') 'CI must build the WPF release application.'
+$releaseBuilderText = Get-Content (Join-Path $root 'Build-Release.ps1') -Raw
+Assert-True ($releaseBuilderText -match 'bin\\Release\\PatchManager\.exe' -and $releaseBuilderText -match 'src/PatchManager\.WPF/PatchProcessRunner\.cs') 'The release builder must compile and package the WPF launcher and its source.'
+
 Write-Host 'PatchManager static tests passed.' -ForegroundColor Green

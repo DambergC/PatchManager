@@ -7,6 +7,11 @@ example/schema, documentation, tests, and packaging tool. Runtime configuration,
 logs, reports, caches, state, local design files, and internal decks are excluded.
 Release preparation does not publish a GitHub release or tag.
 
+Public packages include the optional .NET Framework 4.8 WPF launcher
+`src/PatchManager.WPF/bin/Release/PatchManager.exe`. The launcher requires
+Administrator elevation and invokes the existing PowerShell scripts; it does not
+replace the command-line release or alter patch behavior.
+
 ## Upgrade an installation
 
 1. Download the versioned ZIP and its .sha256 sidecar from the chosen release.

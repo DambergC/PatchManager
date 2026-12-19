@@ -31,3 +31,7 @@ Desktop.ini
 
 # Optional browser-test dependencies
 node_modules/
+
+# WPF build outputs
+src/PatchManager.WPF/bin/
+src/PatchManager.WPF/obj/

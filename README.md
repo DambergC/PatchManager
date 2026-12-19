@@ -141,6 +141,20 @@ Patching and scheduled-task commands run in an **elevated PowerShell**
 (right-click Start → *Terminal (Admin)*). `-ValidateConfig` is read-only and
 can run from a standard session.
 
+### Optional WPF desktop launcher
+
+The public package includes `src/PatchManager.WPF/bin/Release/PatchManager.exe`.
+The launcher requires elevation and invokes the existing `Invoke-PatchManager.ps1`
+and `Get-FleetReport.ps1` scripts; it does not duplicate patch providers or
+change report, configuration, exit-code, or state behavior.
+
+From an extracted package, start
+`src\PatchManager.WPF\bin\Release\PatchManager.exe`, select a configuration,
+and choose Validate, Dry run, Report only, or Run patches. Live process output
+and the terminal exit code remain visible, and completed runs expose the latest
+local HTML report. Enter a central report folder to generate and open the fleet
+dashboard.
+
 ### Personal device
 
 Four commands, and your machine keeps itself patched from then on:
