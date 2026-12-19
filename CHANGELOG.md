@@ -6,6 +6,12 @@ All notable changes to PatchManager are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- Added an optional native WPF desktop launcher for Windows 10/11. It runs
+  validate, dry-run, report-only, and live patch operations through the existing
+  PowerShell engine and shows live evidence/output, exit state, and report links.
+
 ## [1.9.2] - 2026-11-04
 
 ### Fixed

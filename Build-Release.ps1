@@ -19,9 +19,27 @@ if (-not $versionMatch.Success) { throw 'Cannot resolve the release version.' }
 $version = $versionMatch.Groups[1].Value
 $notesPath = Join-Path $sourceRoot "docs/releases/$version.md"
 if (-not (Test-Path -LiteralPath $notesPath -PathType Leaf)) { throw "Missing release notes: $notesPath" }
+
+$wpfProject = Join-Path $sourceRoot 'src\PatchManager.WPF\PatchManager.WPF.csproj'
+$wpfOutput = Join-Path $sourceRoot 'src\PatchManager.WPF\bin\Release\PatchManager.exe'
+if (-not (Test-Path -LiteralPath $wpfProject -PathType Leaf)) { throw "Missing WPF project: $wpfProject" }
+$msbuild = Get-Command msbuild.exe -ErrorAction SilentlyContinue
+if ($null -eq $msbuild) { throw 'MSBuild.exe is required to build the WPF release application.' }
+& $msbuild.Source $wpfProject /t:Rebuild /p:Configuration=Release /p:Platform=AnyCPU /nologo
+if ($LASTEXITCODE -ne 0) { throw 'WPF application build failed.' }
+if (-not (Test-Path -LiteralPath $wpfOutput -PathType Leaf)) { throw "WPF build did not produce: $wpfOutput" }
+
 $files = @('Invoke-PatchManager.ps1', 'Get-FleetReport.ps1', 'PatchManager.config.example.json',
     'PatchManager.config.schema.json', 'README.md', 'CHANGELOG.md', 'LICENSE',
-    'PSScriptAnalyzerSettings.psd1', 'Build-Release.ps1', '.gitignore', '.gitattributes')
+    'PSScriptAnalyzerSettings.psd1', 'Build-Release.ps1', '.gitignore', '.gitattributes',
+    'src/PatchManager.WPF/PatchManager.WPF.csproj',
+    'src/PatchManager.WPF/App.xaml',
+    'src/PatchManager.WPF/App.xaml.cs',
+    'src/PatchManager.WPF/MainWindow.xaml',
+    'src/PatchManager.WPF/MainWindow.xaml.cs',
+    'src/PatchManager.WPF/PatchProcessRunner.cs',
+    'src/PatchManager.WPF/app.manifest',
+    'src/PatchManager.WPF/bin/Release/PatchManager.exe')
 foreach ($tree in @('docs', 'Tests', '.github')) {
     $files += @(Get-ChildItem -LiteralPath (Join-Path $sourceRoot $tree) -Recurse -File | ForEach-Object {
         $relative = $_.FullName.Substring($sourceRoot.Length + 1).Replace('\', '/')

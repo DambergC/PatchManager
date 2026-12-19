@@ -16,6 +16,16 @@
 .\Invoke-PatchManager.ps1 -ReportOnly -Force
 ```
 
+## WPF desktop launcher
+
+The optional `PatchManager.exe` launcher may be used for interactive runs. It
+requests Administrator elevation and calls the same scripts, configuration,
+reports, and exit codes used by the command line. Use the Validate action after
+configuration changes, then Dry run or Report only before a live patch run.
+The launcher preserves the run lock and maintenance, pre-flight, restore-point,
+provider, and state protections in `Invoke-PatchManager.ps1`; it does not add a
+second patching engine.
+
 Use `Get-FleetReport.ps1` against the configured central report share after
 Pilot runs and on an operator schedule.
 
